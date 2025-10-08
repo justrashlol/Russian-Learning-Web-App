@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}All Forms{% endblock %}
+
+{% block content %}
+<main class="home-container">
+  <section class="hero">
+    <div class="allforms-card" style="margin: 0 auto; margin-top: 8vh; display: flex; flex-direction: column; align-items: center; min-width: 420px; min-height: 420px; margin-left: 25%;">
+      <form class="input-row" method="post" action="{{ url_for('allforms', username=username) }}" style="display: flex; align-items: center; width: 100%; margin-bottom: 2rem; justify-content: center;">
+        <input class="thin-input word-bar" type="text" name="word1" placeholder="Enter Word" value="{{ request.form.word1 if request.method == 'POST' else '' }}">
+        <button class="themed-btn dictionary-btn" type="submit">Get</button>
+      </form>
+      <div class="allforms-list-box">
+        {% if results %}
+          <ul style="margin:0; padding:0; list-style:none;">
+            {% for item in results %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <span style="color:#bbb;">No results yet.</span>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</main>
+
+{% endblock %}

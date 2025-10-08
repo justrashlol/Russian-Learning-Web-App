@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<main class="home-container">
+  <section class="hero">
+
+    <div class="mode-wrapper">
+
+ 
+    <div class="rect-box dashboard-card">
+      <h2>Fluent mode</h2>
+      <textarea id="fluent-text" class="dashboard-textarea" placeholder="Write your essay here..."></textarea>
+      <button id="transform-btn" class="themed-btn">Transform</button>
+    </div>
+
+ 
+    <div class="rect-box dashboard-card">
+      <h2>Beginner mode</h2>
+      <textarea id="beginner-text" class="dashboard-textarea" readonly placeholder="Result will appear here..."></textarea>
+    </div>
+
+    </div>
+
+  </section>
+</main>
+<script>
+document.getElementById("transform-btn").addEventListener("click", function() {
+    const fluentText = document.getElementById("fluent-text").value;
+
+    if (fluentText.trim() === "") {
+        alert("Please enter some text!");
+        return;
+    }
+
+    fetch(`/stressyo/{{ username }}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ fluent_text: fluentText })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.beginner_text) {
+            document.getElementById("beginner-text").value = data.beginner_text;
+        } else {
+            alert(data.error || "An error occurred.");
+        }
+    })
+    .catch(error => {
+        alert("Error: " + error);
+    });
+});
+</script>
+
+{% endblock %}
+

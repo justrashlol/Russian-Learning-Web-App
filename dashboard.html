@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<main class="home-container">
+
+  {% with message = get_flashed_messages() %}
+    {% if message %}
+      {% for msg in message %}
+        <span class="alert alert-info" role="alert">
+          {{ msg }}
+        </span>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <section class="hero">
+    <h1>Welcome to Your Dashboard {{username}}!</h1>
+    <div class="button-stack">
+       <a href="{{ url_for('redirect_me', val_me='watchlearn') }}" class="themed-btn"><span>Watch And Learn</span></a>
+
+      <a href="{{ url_for('redirect_me', val_me='addfullno') }}" class="themed-btn">Add Full Phonetic Notation</a>
+      <a href="{{ url_for('redirect_me', val_me='dictionary') }}" class="themed-btn">Dictionary</a>
+      <a href="{{ url_for('redirect_me', val_me='allforms') }}" class="themed-btn">Get Forms</a>
+
+</main>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Watch & Learn{% endblock %}
+
+{% block content %}
+<main class="home-container">
+  <section class="mode-wrapper">
+
+
+    <div class="rect-box video-box">
+      <iframe id="youtube-video" width="100%" height="315" 
+              src="https://www.youtube.com/embed/" 
+              title="YouTube video player" frameborder="0" 
+              allowfullscreen></iframe>
+    </div>
+
+
+    <div class="rect-box url-box">
+      <input type="text" id="video-url" class="url-input" placeholder="Enter YouTube link here">
+      <button class="themed-btn load-btn" onclick="loadVideo()">Load</button>
+    </div>
+
+  
+    <div class="cards-wrapper">
+      
+
+      <div class="rect-box card">
+        <h5>Russian transcript</h5>
+        <textarea id="russian-transcript" class="small-textarea" readonly></textarea>
+        <h5>English translation</h5>
+        <textarea id="english-translation" class="small-textarea" readonly></textarea>
+        <div class="arrow-buttons">
+          <button class="themed-btn small-btn" onclick="changeSentence(-1)">&larr;</button>
+          <button class="themed-btn small-btn" onclick="changeSentence(1)">&rarr;</button>
+        </div>
+      </div>
+
+    
+      <div class="rect-box card">
+        <h5>New vocabulary</h5>
+        <textarea class="small-textarea" id="vocab"></textarea>
+        <h5>Translation</h5>
+        <textarea class="small-textarea" id="vocab-translation"></textarea>
+        <button class="themed-btn add-btn small-btn" onclick="addVocab()">Add</button>
+      </div>
+
+    </div>
+
+  </section>
+</main>
+
+
+
+
+
+<script>
+  let sentences = [];
+  let currentIndex = 0;
+
+  function loadVideo() {
+    const videoUrl = document.getElementById('video-url').value;
+
+    if (videoUrl) {
+   
+      const videoId = videoUrl.split('v=')[1];
+      document.getElementById('youtube-video').src = `https://www.youtube.com/embed/${videoId}`;
+
+
+      fetch(`/get_sentences?url=${encodeURIComponent(videoUrl)}`)
+        .then(response => response.json())
+        .then(data => {
+          sentences = data.sentences;
+          currentIndex = 0;  
+          updateTranscript();
+        })
+        .catch(err => alert('Error loading sentences: ' + err));
+    } else {
+      alert('Please enter a valid YouTube URL');
+    }
+  }
+
+  function updateTranscript() {
+    if (sentences.length > 0 && currentIndex >= 0 && currentIndex < sentences.length) {
+      document.getElementById('russian-transcript').value = sentences[currentIndex].russian;
+      document.getElementById('english-translation').value = sentences[currentIndex].english;
+    }
+  }
+
+  function changeSentence(direction) {
+    currentIndex += direction;
+    if (currentIndex < 0) currentIndex = 0;
+    if (currentIndex >= sentences.length) currentIndex = sentences.length - 1;
+    updateTranscript();
+  }
+
+  function addVocab() {
+    const vocab = document.getElementById('vocab').value;
+    const translation = document.getElementById('vocab-translation').value;
+    if (vocab && translation) {
+     
+      alert(`Vocab added: ${vocab} - ${translation}`);
+    } else {
+      alert('Please fill both fields');
+    }
+  }
+</script>
+
+
+
+
+
+
+
+<script>
+  function addVocab() {
+  const vocab = document.getElementById('vocab').value;
+  const translation = document.getElementById('vocab-translation').value;
+
+  if (vocab && translation) {
+    
+    const data = {
+      vocab: vocab,
+      translation: translation
+    };
+
+    
+    fetch('/add_vocab', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data)
+    })
+    .then(response => {
+      if (!response.ok) {
+        
+        return response.json().then(err => {
+          throw new Error(err.error || 'Something went wrong. Try again.');
+        });
+      }
+      return response.json();
+    })
+    .then(data => {
+      if (data.success) {
+        alert("Vocabulary added successfully!");
+        
+        
+        document.getElementById('vocab').value = '';
+        document.getElementById('vocab-translation').value = '';
+      }
+    })
+    .catch((error) => {
+      alert(error.message);
+    });
+  } else {
+    alert('Please fill both fields');
+  }
+}
+
+</script>
+{% endblock %}

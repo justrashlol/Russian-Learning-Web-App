@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Dictionary{% endblock %}
+
+{% block content %}
+<div class="home-container dictionary-bg-container">
+  <div class="dictionary-card">
+
+
+    <form id="search-form" onsubmit="event.preventDefault(); searchWords();" 
+          style="display: flex; width: 100%; margin-bottom: 1.5rem; align-items: center;">
+      <input type="text" name="q" id="search-box" placeholder="Search word..." 
+             value="{{ request.args.get('q', '') }}" 
+             style="flex: 1; padding: 0.7rem; border-radius: 8px 0 0 8px; border: 1px solid #ccc; font-size: 1rem;">
+      <span style="width: 18px;"></span>
+      <button type="submit" class="themed-btn dictionary-btn" 
+              style="border-radius: 0 8px 8px 0; margin-left: 0;">Search</button>
+    </form>
+
+
+
+<div class="dictionary-list-box" 
+     style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px;">
+  <ul id="word-list" style="list-style: none; padding: 1rem; margin: 0; font-size: 1.1rem;">
+
+  </ul>
+</div>
+
+
+
+    <div style="display: flex; gap: 1.5rem; justify-content: center; margin-top: 1rem;">
+      <button type="button" class="themed-btn dictionary-btn" onclick="editSelected()">Edit</button>
+      <button type="button" class="themed-btn dictionary-btn" onclick="deleteSelected()">Delete</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let selectedWord = null;
+
+
+function selectWord(li) {
+  document.querySelectorAll('#word-list li').forEach(el => el.style.backgroundColor = '');
+  li.style.backgroundColor = '#e0f7fa';
+  selectedWord = {
+    id: li.dataset.id,
+    russian: li.dataset.russian,
+    english: li.dataset.english
+  };
+}
+
+
+function searchWords() {
+  const q = document.getElementById('search-box').value.trim();
+  fetch(`/search_words?q=${encodeURIComponent(q)}`)
+    .then(res => {
+      if (!res.ok) throw new Error('Network response was not ok');
+      return res.json();
+    })
+    .then(data => {
+      const list = document.getElementById('word-list');
+      list.innerHTML = '';
+
+      if (!Array.isArray(data) || data.length === 0) {
+        list.innerHTML = '<li style="text-align:center; color:#777;">No words found.</li>';
+        return;
+      }
+
+      data.forEach(word => {
+        const li = document.createElement('li');
+        li.dataset.id = word.id;
+        li.dataset.russian = word.russian;
+        li.dataset.english = word.english;
+        li.onclick = () => selectWord(li);
+        li.style.padding = '0.4rem 0';
+        li.style.borderBottom = '1px solid #f1f1f1';
+        li.style.cursor = 'pointer';
+        li.innerHTML = `<span style="font-weight:bold;">${escapeHtml(word.russian)}</span> — <span>${escapeHtml(word.english)}</span>`;
+        list.appendChild(li);
+      });
+    })
+    .catch(err => {
+      console.error("Error loading words:", err);
+      const list = document.getElementById('word-list');
+      list.innerHTML = '<li style="text-align:center; color:#c00;">Failed to load words.</li>';
+    });
+}
+
+
+function escapeHtml(text) {
+  if (!text && text !== 0) return '';
+  return text.toString()
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+
+function editSelected() {
+  if (!selectedWord) {
+    alert('Select a word to edit first.');
+    return;
+  }
+
+  const newTranslation = prompt(`Edit translation for "${selectedWord.russian}":`, selectedWord.english);
+  if (newTranslation === null) return;
+  if (newTranslation.trim() === '') {
+    alert('Translation cannot be empty.');
+    return;
+  }
+
+  fetch('/edit_word', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      id: selectedWord.id,
+      translation: newTranslation.trim()
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      alert(data.message);
+      searchWords();
+    } else {
+      alert(data.error || 'Edit failed');
+    }
+  })
+  .catch(err => {
+    console.error("Edit failed:", err);
+    alert('Edit failed due to a network error.');
+  });
+}
+
+
+function deleteSelected() {
+  if (!selectedWord) {
+    alert('Select a word to delete first.');
+    return;
+  }
+
+  if (!confirm(`Delete "${selectedWord.russian}"?`)) return;
+
+  fetch('/delete_word', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ id: selectedWord.id })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      alert(data.message);
+      selectedWord = null;
+      searchWords();
+    } else {
+      alert(data.error || 'Delete failed');
+    }
+  })
+  .catch(err => {
+    console.error("Delete failed:", err);
+    alert('Delete failed due to a network error.');
+  });
+}
+
+
+window.onload = () => searchWords();
+</script>
+{% endblock %}
+

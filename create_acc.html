@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create Account</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}" />
+</head>
+<body>
+<main class="home-container">
+    <section class="signup">
+        <div class="signup-left">
+            <img src="{{ url_for('static', filename='images/nikolay-vorobyev-jah3qf46gay-unsplash-min-1400w.jpg') }}" alt="Sign Up Image" class="signup-image" />
+        </div>
+
+        <div class="signup-right">
+            <div class="signup-card">
+                <h2 class="signup-heading">Sign Up Now</h2>
+
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <ul class="flashed-messages">
+                            {% for category, message in messages %}
+                                <li class="flash-message {{ category }}">{{ message }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                {% endwith %}
+
+                <form class="signup-form" method="POST" action="{{ url_for('submit_signup') }}">
+                    <label class="field">
+                        <span class="field-label">Username</span>
+                        <input type="text" placeholder="Username" name="username" value="{{ request.form['username'] if request.form.get('username') else '' }}" required />
+                    </label>
+
+                    <label class="field">
+                        <span class="field-label">Email</span>
+                        <input type="email" name="email" placeholder="Email address" value="{{ request.form['email'] if request.form.get('email') else '' }}" required />
+                    </label>
+
+                    <label class="field">
+                        <span class="field-label">Password</span>
+                        <input type="password" name="password" placeholder="Password" required />
+                    </label>
+
+                    <p class="signup-note">Join our community today and get exclusive access to premium features!</p>
+
+                    <p class="signup-terms">By creating an account, you agree to the Terms of use and Privacy Policy.</p>
+
+                    <button class="btn-primary" type="submit">Create Account</button>
+
+                    <p class="signup-sub">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
